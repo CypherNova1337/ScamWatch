@@ -6,7 +6,7 @@ wrong.
 ## Report a false positive first
 
 This tool generates abuse reports about websites. Its dangerous failure is not
-a crash — it is a well-formed, correctly addressed report about somebody's
+a crash, it is a well-formed, correctly addressed report about somebody's
 legitimate business, which looks identical to success in every log line.
 
 Every false positive found so far came from a human reading the output. None
@@ -27,7 +27,7 @@ The file contains phone numbers, the domains they appeared on, and dates.
 Nothing local, nothing sensitive, safe to publish.
 
 Numbers recur across campaigns. One number on two domains in your database and
-three more in someone else's is an operation, not a coincidence — and that is
+three more in someone else's is an operation, not a coincidence - and that is
 the form a law-enforcement referral can actually use. The tool does not sync
 anything and never phones home; correlation happens because people choose to
 publish.

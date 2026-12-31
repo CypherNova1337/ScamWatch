@@ -1,6 +1,6 @@
 # ScamWatch
 
-A single-file watcher for fake "live support" and screen-sharing scam pages —
+A single-file watcher for fake "live support" and screen-sharing scam pages,
 the tech-support fraud ecosystem.
 
 It goes after the part of the operation that actually costs them: burning
@@ -70,7 +70,7 @@ Passes on a cold database can take twenty minutes or more. `--max-seconds 600`
 caps one; whatever it does not reach comes back next pass.
 
 **Set `URLSCAN_API_KEY`.** A free account key is enough. Without one, the
-archived-evidence fallback is disabled — and since most scam pages are dead
+archived-evidence fallback is disabled - and since most scam pages are dead
 within a day, that fallback is what lets the tool confirm anything at all. It
 runs without a key and warns you when it does.
 
@@ -82,12 +82,12 @@ runs without a key and warns you when it does.
 
 Findings land in one of two tiers:
 
-- **`confirmed`** — content gate **and** an independent signal (a urlscan
+- **`confirmed`**, content gate **and** an independent signal (a urlscan
   verdict, or a phishing-feed listing). Full evidence report plus an addressed
   `.eml` draft.
-- **`review`** — content gate only. A short note, no draft.
+- **`review`**: content gate only. A short note, no draft.
 
-Plus `scamwatch.csv` (campaign timeline) and `iocs_phones.csv` — every number
+Plus `scamwatch.csv` (campaign timeline) and `iocs_phones.csv` - every number
 seen, when, and on which domains. That last file is the one worth sharing.
 
 `--list` replays past findings from the database, so you never have to go
@@ -102,7 +102,7 @@ digging through the output directory to remember what turned up.
 4. **It never reports on its own opinion alone.** Something independent must
    agree before a report is addressed.
 
-These exist because the dangerous failure here is not a crash — it is a
+These exist because the dangerous failure here is not a crash - it is a
 well-formed report about a legitimate business. During development the tool
 nearly filed against a repair shop, a security vendor's blog, TeamViewer's
 China operation, and Vanguard. [The measurements are
@@ -113,7 +113,7 @@ here](docs/DESIGN.md#precision-as-measured).
 - **Recall is barely measured.** Five confirmed scam pages, zero false
   positives across ~1,700 candidates. Enough to show the pipeline works; not
   enough to claim coverage.
-- **No JavaScript is executed** — an HTTP GET only. Image-only or fully
+- No JavaScript is executed, an HTTP GET only. Image-only or fully
   JS-rendered pages are missed.
 - **crt.sh is unreliable**, and a *working* crt.sh costs more time than a
   broken one. [Why](docs/DESIGN.md#limitations-stated-honestly).
@@ -129,7 +129,7 @@ reporting right before widening anything.
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). The most valuable contribution is a
-**false positive report** — if it flags something legitimate, that is the bug
+**false positive report** - if it flags something legitimate, that is the bug
 worth having. Second most valuable is your indicator sheet:
 
 ```bash
@@ -157,4 +157,4 @@ grow any.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT - see [LICENSE](LICENSE).
