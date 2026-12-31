@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thank you — genuinely. A false positive means the tool nearly asked a
+        Thank you, genuinely. A false positive means the tool nearly asked a
         registrar to take a real site offline. Nothing gets fixed faster.
   - type: input
     id: domain

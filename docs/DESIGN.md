@@ -1,7 +1,7 @@
 # Design notes and measurements
 
 Why ScamWatch works the way it does. Everything here was measured while
-building it, not reasoned about in the abstract — the numbers are from live
+building it, not reasoned about in the abstract: the numbers are from live
 runs against the real services.
 
 See the [README](../README.md) to install and run it.
@@ -17,7 +17,7 @@ out to be real scams).
 
 | Gate | False positives | Real scams caught |
 |---|---|---|
-| Content markers only | 7 | — |
+| Content markers only | 7 | |
 | \+ editorial / business veto | 0 | 3 of 5 |
 | \+ impersonation override | **0** | **5 of 5** |
 
@@ -27,20 +27,20 @@ them legitimately says "your computer is infected" and "we use AnyDesk". Run
 as originally written, the tool would have mailed abuse desks about all seven.
 
 The seven were two blog posts about malware, a security vendor's advisory on
-AnyDesk phishing, and four genuine computer repair businesses — all of which
+AnyDesk phishing, and four genuine computer repair businesses - all of which
 legitimately say "your computer is infected" and "we use AnyDesk".
 
 The confirmed scams were found a different way, and that difference is the
 main lesson: **searching for the topic finds legitimate sites, searching for
-the kit finds scams.** `filename:"beep.mp3"` — the alarm loop these pages play
-— surfaced five confirmed scam pages, among them `windows-defender-alert.com`
+the kit finds scams.** `filename:"beep.mp3"`, the alarm loop these pages play
+- surfaced five confirmed scam pages, among them `windows-defender-alert.com`
 ("Windows Security - CRITICAL ALERT", score 29, toll-free number, corroborated
 by urlscan). Topic keywords surfaced repair shops. Both query styles are free
 tier; only one of them works.
 
 The veto initially cut too deep in the other direction, rejecting two real
 scams: one titled "Security Center" carrying a toll-free number was vetoed
-because it included "privacy policy", "about us" and "terms of service" —
+because it included "privacy policy", "about us" and "terms of service",
 wording kits copy precisely in order to look legitimate. Hence the
 impersonation override: a page may *discuss* Windows Defender, and a business
 may sell repairs, but only a scam presents itself *as* Defender while claiming
@@ -51,8 +51,8 @@ before you send anything.
 
 ### What the urlscan tier does and does not allow
 
-With a free account key, **reading** a scan's verdict works — verified live,
-returning `malicious`, `score=100` and `tag=phishing` on real phishing pages —
+With a free account key, **reading** a scan's verdict works: verified live,
+returning `malicious`, `score=100` and `tag=phishing` on real phishing pages -
 so corroboration functions as designed. **Searching** on verdict fields
 (`verdicts.overall.malicious`, `verdicts.overall.tags`) returns HTTP 403,
 `"Your current plan does not allow you to search field ..."`. So urlscan's
@@ -70,13 +70,13 @@ would find one directly are gated behind a paid plan.
   slow passes are the healthy ones. Every fast pass in the soak (221s, 234s,
   252s) was one where crt.sh was down and the breaker cut it short; every pass
   where crt.sh worked ran 400-600s. Shortening the read timeout would
-  therefore cut *successful* queries and silently lose coverage — the fix is
+  therefore cut *successful* queries and silently lose coverage - the fix is
   to ask for less per pass, so `ct_terms_per_pass` rotates a few terms at a
   time and completes the list every few passes.
-- **crt.sh failure detail.** Measured directly:
+- crt.sh failure detail. Measured directly:
   `%defender%` returned 2233 rows while `%windows-defender%` returned an empty
   array on one attempt and a 502 minutes later. An empty array is *not*
-  evidence of absence — it is often the server giving up on an expensive
+  evidence of absence, it is often the server giving up on an expensive
   pattern. Two consequences are built in: queries are broad by default
   (`ct_query_terms`) and refined locally, and every pass prints a `sources:`
   line with each source's health plus a count of keywords that came back
@@ -92,9 +92,9 @@ would find one directly are gated behind a paid plan.
 - **Registrable-domain detection uses a bundled suffix list**, not the full
   Public Suffix List. It is accurate for the TLDs in `MULTI_PART_SUFFIXES` and
   falls back to last-two-labels elsewhere.
-- **Scoring describes a topic, and a topic is not an intent.** This is the
+- Scoring describes a topic, and a topic is not an intent. This is the
   detector's central weakness and it was measured, not guessed. Scored against
-  98 live pages, topic-only matching confirmed seven — and all seven were
+  98 live pages, topic-only matching confirmed seven - and all seven were
   false positives: two blog posts about malware, a security vendor's advisory
   on AnyDesk phishing, and four genuine computer repair businesses. Every one
   of them legitimately says "your computer is infected" and "we use AnyDesk".
@@ -102,25 +102,25 @@ would find one directly are gated behind a paid plan.
   limitation stands: matching vocabulary cannot by itself distinguish a scam
   page from a page about scams. **Treat every generated report as a lead to
   verify, never as a verdict**, and read the page before you send anything.
-- **Scoring is heuristic.** It is tuned to be specific rather than sensitive.
+- Scoring is heuristic. It is tuned to be specific rather than sensitive.
   Expect to miss pages that are pure image or that render entirely via
-  JavaScript — there is no browser here, only an HTTP GET.
+  JavaScript - there is no browser here, only an HTTP GET.
 - **The targets die faster than the sources index them.** This is the single
   biggest constraint on the whole approach. Of 14 urlscan hits fetched during
   testing, 10 returned a hosting "site not found" stub, and the two freshest
-  and most on-target — `metrobank-anydesk-support.com.ph` and
-  `anydesk-support-metrobank.com.ph`, scanned the previous day — were already
+  and most on-target - `metrobank-anydesk-support.com.ph` and
+  `anydesk-support-metrobank.com.ph`, scanned the previous day: were already
   503 and unreachable. This is why queries are date-constrained and why the
   archived-DOM fallback exists; without an API key to enable that fallback,
   expect most candidates to be dead on arrival.
-- **Most feed candidates will never confirm, and that is correct.** The public
+- Most feed candidates will never confirm, and that is correct. The public
   feeds are dominated by credential phishing rather than tech-support fraud;
   in a live pass, 843 candidates produced a single confirmation. The keyword
   filter narrows them, but a page that phishes a bank login is not a
   tech-support scam and the gate rightly refuses to describe it as one. The
-  feeds earn their place by carrying the pass when crt.sh is down — if you
+  feeds earn their place by carrying the pass when crt.sh is down: if you
   would rather not spend the fingerprint budget, run `--no-feeds`.
-- **Candidates are fingerprinted once, when first seen.** A domain that is
+- Candidates are fingerprinted once, when first seen. A domain that is
   parked at discovery and turns malicious an hour later is not revisited
   unless you pass `--force`. Re-checking known candidates on a slower cycle
   would be the natural next feature.
@@ -132,61 +132,61 @@ defaults, so upgrades pick up new keys without wiping your changes.
 
 Keys worth knowing:
 
-- `ct_query_terms` — what is actually sent to crt.sh. Keep these broad and
+- `ct_query_terms`, what is actually sent to crt.sh. Keep these broad and
   cheap; highest-yield first, since the circuit breaker may cut a pass short
-- `ct_keywords`, `brand_shortcodes` — local refinement, matched against
+- `ct_keywords`, `brand_shortcodes`, local refinement, matched against
   hostnames a broad query already returned. Never sent to crt.sh directly
-- `ct_terms_per_pass` — how many CT terms to query per pass (default 4).
+- `ct_terms_per_pass`: how many CT terms to query per pass (default 4).
   Rotates, so all terms are covered every few passes while any single pass
   stays bounded
-- `ct_time_budget` — hard ceiling in seconds on the CT phase (default 180)
-- `ct_failure_rate` / `ct_failure_min_queries` — give up on crt.sh when this
+- `ct_time_budget` - hard ceiling in seconds on the CT phase (default 180)
+- `ct_failure_rate` / `ct_failure_min_queries`, give up on crt.sh when this
   fraction of queries is failing. Consecutive-failure detection alone missed
   the interleaved mode, which is the expensive one
-- `ct_require_refine` — default `true`: a hostname must match one of the
+- `ct_require_refine` - default `true`: a hostname must match one of the
   refinement keywords to become a candidate. Broad terms bring noise with them
   (`%defender%` returns Land Rover dealerships), and this is what keeps the
   results specific. `--limit` counts domains kept, not rows scanned, so this
   costs no recall
-- `urlscan_queries` — `[label, query]` pairs, kit signatures. Make them carry
+- `urlscan_queries` - `[label, query]` pairs, kit signatures. Make them carry
   real signal: a bare `page.url:"support"` filter was tried and matched a
   German Minecraft donation page
-- `urlscan_max_age_days` — scans older than this are ignored (default 7)
-- `urlscan_use_archive` — score urlscan's saved DOM when the live page is
+- `urlscan_max_age_days`, scans older than this are ignored (default 7)
+- `urlscan_use_archive`, score urlscan's saved DOM when the live page is
   gone (default `true`, needs `URLSCAN_API_KEY`)
-- `feed_urls` — `[label, url]` pairs of keyless phishing feeds
-- `feed_backlog_per_pass` — how many previously-listed but never-examined
+- `feed_urls` - `[label, url]` pairs of keyless phishing feeds
+- `feed_backlog_per_pass` - how many previously-listed but never-examined
   hosts to pull back in each pass (default 100). **Keep this at or below what
   `--max-seconds` can actually process.** Measured: a 120s budget processes
   ~80-100 candidates per pass, so a quota of 100 balances. Set it much higher
   and you simply move the queue out of the feed and into the database. The
   feeds hold ~280,000 hosts, so this is a standing work queue serviced at a
   steady rate, not a backlog that empties
-- `feed_min_interval` — seconds between feed re-downloads (default 3600). The
+- `feed_min_interval`: seconds between feed re-downloads (default 3600). The
   feeds are multi-megabyte files served for free; they are also revalidated
   with `ETag`/`If-Modified-Since`, so a `--loop` at 300s does not re-pull them
   on every pass
-- `allowlist` — **read this before tuning anything else** (below)
-- `vendor_labels` — brand labels exempt on any TLD, so a vendor's ccTLD sites
+- `allowlist` - **read this before tuning anything else** (below)
+- `vendor_labels` - brand labels exempt on any TLD, so a vendor's ccTLD sites
   are never reported
-- `confirm_threshold` — **content** score needed to pass the content gate. The
+- `confirm_threshold` - **content** score needed to pass the content gate. The
   domain-name heuristic is scored separately and deliberately excluded
-- `require_corroboration` — default `true`. Turning it off means mailing abuse
+- `require_corroboration`, default `true`. Turning it off means mailing abuse
   desks on this tool's own reading of a page, which measured 0/7
-- `reporter_from`, `reporter_org` — your identity, stamped into `.eml` drafts
+- `reporter_from`, `reporter_org` - your identity, stamped into `.eml` drafts
 
 ## Reporting channels
 
 | Channel | Where |
 |---|---|
-| US — IC3 | https://www.ic3.gov |
-| US — FTC | https://reportfraud.ftc.gov |
-| UK — Action Fraud | https://www.actionfraud.police.uk |
-| India — I4C / 1930 | https://cybercrime.gov.in |
-| Australia — Scamwatch | https://www.scamwatch.gov.au |
+| US - IC3 | https://www.ic3.gov |
+| US - FTC | https://reportfraud.ftc.gov |
+| UK - Action Fraud | https://www.actionfraud.police.uk |
+| India - I4C / 1930 | https://cybercrime.gov.in |
+| Australia - Scamwatch | https://www.scamwatch.gov.au |
 | Malicious URL feed | https://urlhaus.abuse.ch |
 
-## Operating notes — read before you send anything
+## Operating notes, read before you send anything
 
 **Nothing is ever mailed automatically.** The tool writes drafts. A human reads
 them and sends them. That is deliberate and you should keep it that way.
@@ -196,18 +196,18 @@ its registrar can take a real site offline. Five guards exist:
 
 1. **The allowlist.** Legitimate vendors, banks, and every `.gov` / `.edu` /
    `.mil` / `.police.uk`-class suffix are never reported, regardless of what a
-   keyword search turns up — `%windows-defender%` on crt.sh matches genuine
+   keyword search turns up - `%windows-defender%` on crt.sh matches genuine
    Microsoft certificates. Extend `allowlist` freely; it is cheap insurance.
 
    `vendor_labels` handles the harder half. Vendors run their brand across
    many ccTLDs and an exact-domain list cannot keep up: a live pass returned
    `teamviewer.cn` and five of its subdomains, which is TeamViewer's real
-   China operation — and a genuine TeamViewer page trips
+   China operation - and a genuine TeamViewer page trips
    `teamviewer` + `remote control` + `session id` = 7, clearing the gate on
    its own. Anything whose registrable label *is* a vendor brand is exempt on
    any TLD. The cost is a miss if someone registers a brand exactly
    (`teamviewer.xyz`); the benefit is never mailing an abuse desk about the
-   vendor's own site. Lookalikes do not use the bare label —
+   vendor's own site. Lookalikes do not use the bare label -
    `anydesk--app.online` and `anydesk-win.y--a--hoo.com` both still come
    through.
 2. **Confirmation requires served content.** Each candidate carries two
@@ -215,7 +215,7 @@ its registrar can take a real site offline. Five guards exist:
    (what the server actually served). Only the content score is compared
    against `confirm_threshold`, so a name like `windows-defender-alert.sbs`
    can never top up one weak marker into a confirmation. A non-2xx response
-   also never confirms — a 403/451 takedown stub is not evidence.
+   also never confirms, a 403/451 takedown stub is not evidence.
 
    This is not hypothetical: during testing, a live page whose only marker was
    `error code` reached a combined score of 6 (half of it from the domain name)
@@ -229,7 +229,7 @@ its registrar can take a real site offline. Five guards exist:
    pretence (`security-center.sbs`) gets no such exemption.
 4. **At least one strong marker is required.** Reaching the threshold by
    stacking weak signals is not enough. A live pass surfaced
-   `suncoastcreditunion.com`, a real credit union — and a legitimate
+   `suncoastcreditunion.com`, a real credit union, and a legitimate
    security-awareness page can carry `security alert` + `your password` +
    `call the number`, which is exactly the threshold. Confirmation now needs a
    marker that describes something only a scam page does: an AnyDesk install
